@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero del clima — fetch() y map()</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 0 auto; padding: 20px; background: #eef4f8; color: #1c1c1c; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  p.sub { color: #555; margin-top: 0; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  form { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  input, button { padding: 10px; border-radius: 8px; font-size: 1rem; }
+  input { border: 1px solid #ddd; width: 100%; }
+  button { border: none; background: #1565c0; color: #fff; cursor: pointer; }
+  button.secundario { background: #eee; color: #333; }
+  .ahora { text-align: center; }
+  .temp { font-size: 3rem; font-weight: 700; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; }
+  .datos div { background: #f2f7fb; border-radius: 8px; padding: 10px; }
+  .dias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .dia { background: #f2f7fb; border-radius: 8px; padding: 12px; text-align: center; }
+  .dia .max { font-weight: 700; }
+  .nota { font-size: .85rem; color: #777; }
+  .reto { background: #fff8e6; border: 1px solid #f0d9a0; }
+  code { background: #eee; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>🌤️ Tablero del clima</h1>
+<p class="sub">Tu siguiente proyecto: datos reales de internet, sin API key. Practicas <code>fetch()</code> y <code>map()</code>.</p>
+
+<!-- BUSCADOR: escribe una ciudad y la API te regresa sus coordenadas -->
+<section class="card">
+  <form id="form-ciudad">
+    <input id="ciudad" type="text" placeholder="Ciudad (ej. Guadalajara, Monterrey...)" value="Ciudad de México" required>
+    <button type="submit">Buscar clima</button>
+  </form>
+  <p class="nota" id="estado">Cargando el clima de ejemplo...</p>
+</section>
+
+<!-- AHORA: lo que regresa la API para "current" -->
+<section class="card ahora">
+  <h2 id="nombre-ciudad" style="margin:0 0 4px">—</h2>
+  <div class="temp" id="temp">—</div>
+  <div id="descripcion">—</div>
+  <div class="datos">
+    <div>🌡️ Sensación térmica<br><strong id="sensacion">—</strong></div>
+    <div>💧 Humedad<br><strong id="humedad">—</strong></div>
+    <div>💨 Viento<br><strong id="viento">—</strong></div>
+    <div>🕐 Hora local<br><strong id="hora">—</strong></div>
+  </div>
+</section>
+
+<!-- PRONÓSTICO: map() convierte cada día en una tarjetita -->
+<section class="card">
+  <h2 style="margin:0 0 12px">Próximos días</h2>
+  <div class="dias" id="dias"></div>
+  <p class="nota">Estos días se dibujan con <code>map()</code>: un día del arreglo → una tarjeta en pantalla.</p>
+</section>
+
+<section class="card reto">
+  <h2 style="margin:0 0 8px">🎯 Reto (15 min, pa' mañana)</h2>
+  <p style="margin:0">Guarda tu ciudad favorita en <code>localStorage</code> — igual que tus gastos — para que al abrir el archivo ya cargue esa ciudad sola. Pista: <code>localStorage.setItem('miCiudad', ciudad)</code> al buscar, y al cargar lees con <code>getItem</code>. Si te atoras, me dices y lo hacemos juntos.</p>
+</section>
+
+<p class="nota">Datos: Open-Meteo, API gratis y sin clave. Si no hay internet, se muestran datos de ejemplo para que veas cómo se ve.</p>
+
+<script>
+// ============================================================
+// IDEA CLAVE 1: fetch() pide datos a una URL y regresa una promesa.
+// IDEA CLAVE 2: await espera a que lleguen, y .json() los convierte
+//   de texto a un objeto de JavaScript que ya puedes usar.
+// IDEA CLAVE 3: map() transforma un arreglo en otro: aquí, cada
+//   día del pronóstico se convierte en su tarjeta HTML.
+// Ya conoces filter() y reduce() del gestor: map() es el tercero
+//   del trío, y con los tres armas casi cualquier lista.
+// ============================================================
+
+// Código WMO -> descripción en español (lo que usa Open-Meteo)
+function describir(codigo) {
+  const mapa = { 0: '☀️ Despejado', 1: '🌤️ Mayormente despejado', 2: '⛅ Parcialmente nublado', 3: '☁️ Nublado',
+    45: '🌫️ Niebla', 48: '🌫️ Niebla con escarcha', 51: '🌦️ Llovizna ligera', 53: '🌦️ Llovizna', 55: '🌦️ Llovizna fuerte',
+    61: '🌧️ Lluvia ligera', 63: '🌧️ Lluvia', 65: '🌧️ Lluvia fuerte', 71: '🌨️ Nieve ligera', 73: '🌨️ Nieve', 75: '🌨️ Nieve fuerte',
+    80: '🌧️ Chubascos', 81: '🌧️ Chubascos', 82: '⛈️ Chubascos fuertes', 95: '⛈️ Tormenta' };
+  return mapa[codigo] || '🌤️ Clima ' + codigo;
+}
+
+function diaSemana(fechaISO) {
+  return new Date(fechaISO + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+// Dibuja en pantalla lo que regresó la API
+function pintar(nombre, actual, diario) {
+  document.getElementById('nombre-ciudad').textContent = nombre;
+  document.getElementById('temp').textContent = Math.round(actual.temperature_2m) + '°C';
+  document.getElementById('descripcion').textContent = describir(actual.weather_code);
+  document.getElementById('sensacion').textContent = Math.round(actual.apparent_temperature) + '°C';
+  document.getElementById('humedad').textContent = actual.relative_humidity_2m + '%';
+  document.getElementById('viento').textContent = Math.round(actual.wind_speed_10m) + ' km/h';
+  document.getElementById('hora').textContent = new Date(actual.time).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+
+  // map(): por cada día, arma su tarjeta; join('') las pega todas
+  document.getElementById('dias').innerHTML = diario.time.slice(1, 4).map((fecha, i) => `
+    <div class="dia">
+      <div>${diaSemana(fecha)}</div>
+      <div style="font-size:1.6rem">${describir(diario.weather_code[i + 1]).split(' ')[0]}</div>
+      <div>${describir(diario.weather_code[i + 1]).slice(2)}</div>
+      <div><span class="max">${Math.round(diario.temperature_2m_max[i + 1])}°</span> / ${Math.round(diario.temperature_2m_min[i + 1])}°</div>
+    </div>`).join('');
+}
+
+// Paso 1: la ciudad escrita -> coordenadas (API de geocodificación, también gratis)
+// Paso 2: con esas coordenadas -> clima actual + pronóstico de 4 días
+async function buscarClima(nombreCiudad) {
+  const estado = document.getElementById('estado');
+  estado.textContent = 'Buscando ' + nombreCiudad + '...';
+  try {
+    const geo = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(nombreCiudad) + '&count=1&language=es&format=json');
+    const geoData = await geo.json();
+    if (!geoData.results || !geoData.results.length) { estado.textContent = 'No encontré esa ciudad, intenta con otra.'; return; }
+    const lugar = geoData.results[0];
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lugar.latitude}&longitude=${lugar.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    pintar(lugar.name + ', ' + (lugar.country || ''), data.current, data.daily);
+    estado.textContent = 'Datos en vivo de Open-Meteo.';
+  } catch (e) {
+    // Sin internet: datos de ejemplo para que el archivo se vea igual
+    estado.textContent = 'Sin conexión, mostrando datos de ejemplo.';
+    pintar(nombreCiudad + ' (ejemplo)', { temperature_2m: 22, apparent_temperature: 21, relative_humidity_2m: 45, weather_code: 2, wind_speed_10m: 12, time: new Date().toISOString() },
+      { time: ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09'], weather_code: [2, 1, 61, 0], temperature_2m_max: [24, 25, 22, 24], temperature_2m_min: [11, 12, 10, 11] });
+  }
+}
+
+document.getElementById('form-ciudad').addEventListener('submit', (e) => {
+  e.preventDefault();
+  buscarClima(document.getElementById('ciudad').value.trim());
+});
+
+// Al abrir: carga la ciudad de ejemplo, pa' que luego luego veas algo
+buscarClima('Ciudad de México');
+</script>
+</body>
+</html>
