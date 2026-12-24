@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tablero del clima — fetch() y map()</title>
+<title>Tablero del clima</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 0 auto; padding: 20px; background: #eef4f8; color: #1c1c1c; }
@@ -30,7 +30,7 @@
 <body>
 
 <h1>🌤️ Tablero del clima</h1>
-<p class="sub">Tu siguiente proyecto: datos reales de internet, sin API key. Practicas <code>fetch()</code> y <code>map()</code>.</p>
+<p class="sub">Clima en vivo con Open-Meteo: busca una ciudad y ve las condiciones actuales y el pronóstico de los próximos días.</p>
 
 <!-- BUSCADOR: escribe una ciudad y la API te regresa sus coordenadas -->
 <section class="card">
@@ -58,13 +58,9 @@
 <section class="card">
   <h2 style="margin:0 0 12px">Próximos días</h2>
   <div class="dias" id="dias"></div>
-  <p class="nota">Estos días se dibujan con <code>map()</code>: un día del arreglo → una tarjeta en pantalla.</p>
+  
 </section>
 
-<section class="card reto">
-  <h2 style="margin:0 0 8px">🎯 Reto (15 min, pa' mañana)</h2>
-  <p style="margin:0">Guarda tu ciudad favorita en <code>localStorage</code> — igual que tus gastos — para que al abrir el archivo ya cargue esa ciudad sola. Pista: <code>localStorage.setItem('miCiudad', ciudad)</code> al buscar, y al cargar lees con <code>getItem</code>. Si te atoras, me dices y lo hacemos juntos.</p>
-</section>
 
 <p class="nota">Datos: Open-Meteo, API gratis y sin clave. Si no hay internet, se muestran datos de ejemplo para que veas cómo se ve.</p>
 
