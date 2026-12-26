@@ -1,6 +1,8 @@
 # Tablero del clima
 
-Tablero de práctica que consulta el clima de una ciudad usando APIs públicas, con HTML, CSS y JavaScript puro.
+Tablero que consulta el clima de una ciudad usando APIs públicas, con HTML, CSS y JavaScript puro.
+
+**Demo en vivo:** https://mauriciotrujillo1007.github.io/tablero-del-clima/
 
 ## Qué hace
 
@@ -9,8 +11,13 @@ Tablero de práctica que consulta el clima de una ciudad usando APIs públicas, 
 - Dibuja el pronóstico de tres días con `map()`.
 - Si no hay internet, muestra datos de ejemplo.
 
+## Tecnologías
+
+- HTML5 y CSS
+- JavaScript puro: `fetch`, `async/await`, `.json()`, `try/catch`, `map`
+
 ## Cómo probarlo
 
-Abre `index.html` en tu navegador. Necesitas internet para consultar el clima real.
+Entra a la demo en vivo de arriba o abre `index.html` en tu navegador. Necesitas internet para consultar el clima real.
 
-Proyecto de práctica de Mauricio Trujillo Martinez, estudiante de Ingeniería en Computación en la UAM Iztapalapa.
+Proyecto de Mauricio Trujillo Martinez, estudiante de Ingeniería en Computación en la UAM Iztapalapa.
